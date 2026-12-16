@@ -39,4 +39,27 @@ for nomor, rule in enumerate([rule1, rule2, rule3], start=1):
 
 # --- Bagian 3: Query (3 Pertanyaan Inferensi) ---
 print("\nHasil Inferensi (Query):")
+
+queries = [
+    (
+        "Query 1: Apakah kebocoran tangki tidak terdeteksi?",
+        "kebocoran_tidak_terdeteksi",
+    ),
+    (
+        "Query 2: Apakah zat kimia menyebar di jalan umum?",
+        "zat_menyebar_di_jalan_umum",
+    ),
+    (
+        "Query 3: Apakah insiden menimbulkan banyak korban luka?",
+        "banyak_korban_luka",
+    ),
+]
+
+for pertanyaan, q in queries:
+    hasil = list(prolog.query(q))
+    status = bool(hasil)
+    print(pertanyaan)
+    print(f"  Query  : ?- {q}.")
+    print(f"  Output : {hasil} -> {status}\n")
+    
 # Task04: diisi nanti
