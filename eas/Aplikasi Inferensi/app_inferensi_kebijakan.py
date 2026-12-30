@@ -1,7 +1,7 @@
 # =====================================================================
 # Aplikasi Streamlit: Analisis Inferensi Kebijakan
 # Isu: Tumpahan Soda Api di Jalan Raya Purwakarta-Padalarang
-# Kelas 2C - NIM 076, 077, 091, 092
+# Kelas 2C - NIM 076, 091, 092
 # =====================================================================
 #
 # Lanjutan dari app_inferensi_streamlit.py Modul 8 kelompok.
