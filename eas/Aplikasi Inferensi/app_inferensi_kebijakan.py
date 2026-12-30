@@ -1,7 +1,7 @@
 # =====================================================================
 # Aplikasi Streamlit: Analisis Inferensi Kebijakan
 # Isu: Tumpahan Soda Api di Jalan Raya Purwakarta-Padalarang
-# Kelas 2C - NIM 076, 091, 092
+# Kelas 2C - NIM 076, 077, 091, 092
 # =====================================================================
 #
 # Lanjutan dari app_inferensi_streamlit.py Modul 8 kelompok.
@@ -164,66 +164,23 @@ def tampilkan_hasil(kb: KnowledgeBase, query: str) -> None:
     except Exception as galat:  # pesan galat dari Prolog
         st.error(f"Query gagal dijalankan: {galat}")
         return
+    # Query ditampilkan dalam bentuk Prolog supaya mudah dicocokkan
+    st.code(f"?- {query}.", language="prolog")
     if not hasil:
         st.error("TIDAK VALID: tidak ada fakta atau rule yang memenuhi.")
         return
     st.success(f"VALID ({len(hasil)} jawaban)")
-    # Kolom tabel adalah nama variabel, barisnya adalah binding
-    if hasil[0]:
-        st.dataframe(hasil, hide_index=True)
+    # Setiap jawaban berisi pasangan variabel dan nilainya (binding)
+    for jawaban in hasil:
+        if jawaban:
+            st.text(", ".join(f"{k} = {v}" for k, v in jawaban.items()))
 
 
-def tampilkan_rantai(kb: KnowledgeBase) -> None:
-    """Status tiap langkah rantai P, Q, R, S, dibaca langsung dari Prolog."""
-    langkah = [
-        ("P", "Bocor tak terdeteksi", "bocor_tak_terdeteksi(truk_d9475af)"),
-        ("Q", "Tumpahan berlanjut", "tumpahan_berlanjut(truk_d9475af)"),
-        ("R", "Lokasi tercemar", "tercemar(Y)"),
-        ("S", "Wajib ganti rugi", "wajib_ganti_rugi(truk_d9475af, Y)"),
-    ]
-    for kolom, (huruf, nama, query) in zip(st.columns(4), langkah):
-        with kolom.container(border=True):
-            st.markdown(f"**{huruf}. {nama}**")
-            if kb.tanya(query):
-                st.markdown(":green[Terbukti]")
-            else:
-                st.markdown(":red[Tidak terbukti]")
-
-
-def tampilkan_uji(kb: KnowledgeBase) -> None:
-    """Delapan query wajib, tiap query satu panel yang bisa dibuka."""
-    st.info("Pilih salah satu dari 8 inferensi berikut.")
-    for nomor, uji in enumerate(DAFTAR_UJI, start=1):
-        with st.expander(f"Inferensi {nomor}: {uji.judul} (Uji Query)"):
-            st.markdown(f"**Tujuan:** {uji.arti}")
-            st.code(f"?- {uji.query}.", language="prolog")
-            if st.button(f"UJI INFERENSI {nomor}", key=f"uji_{nomor}"):
-                st.session_state[f"tampil_{nomor}"] = True
-            # session_state menjaga hasil tetap tampil
-            if st.session_state.get(f"tampil_{nomor}"):
-                tampilkan_hasil(kb, uji.query)
-                st.caption(f"Dasar inferensi: {uji.alasan}")
-
-
-def tampilkan_kustom(kb: KnowledgeBase) -> None:
-    """Query kustom: input dibersihkan, diperiksa, lalu dijalankan."""
-    st.write("Contoh: `wajib_ganti_rugi(truk_pembanding, Y)` "
-             "atau `rawan_korban(padalarang)`")
-    query = st.text_input("Masukkan query")
-    if st.button("Jalankan", type="primary"):
-        bersih = query.strip().rstrip(".")
-        alasan = PemeriksaQuery(FILE_KB).alasan_ditolak(bersih)
-        if alasan:
-            st.warning(alasan)
-        else:
-            st.code(f"?- {bersih}.", language="prolog")
-            tampilkan_hasil(kb, bersih)
-
-
+# Fungsi utama yang dipanggil Streamlit setiap kali halaman diperbarui
 def tampilkan_aplikasi() -> None:
-    """Fungsi utama yang dipanggil setiap kali halaman diperbarui."""
+    """Menyusun halaman dari atas ke bawah."""
     st.set_page_config(page_title="Inferensi Kebijakan Tumpahan Soda Api",
-                       layout="wide")
+                       initial_sidebar_state="collapsed")
     st.title("Analisis Inferensi Kebijakan Isu Tumpahan Soda Api")
     st.caption("Jalan Raya Purwakarta-Padalarang, 24 Desember 2024")
 
@@ -235,27 +192,38 @@ def tampilkan_aplikasi() -> None:
         st.stop()
     st.success("prolog_kb.pl berhasil dimuat")
 
-    # Dua kolom seperti aplikasi Modul 8: KB di kiri, pengujian di kanan
-    kolom_kb, kolom_uji = st.columns([1, 2])
+    with st.expander("Daftar rules"):
+        for nomor, rule in enumerate(DAFTAR_RULES, start=1):
+            st.text(f"{nomor}. {rule}")
 
-    with kolom_kb:
-        st.header("Knowledge Base (KB)")
-        st.markdown("KB dimuat dari file eksternal `prolog_kb.pl`")
-        st.subheader("Struktur Prolog (.pl)")
-        # Tinggi dibatasi supaya kolom kiri bisa digulir sendiri
-        with st.container(height=700):
-            st.code(FILE_KB.read_text(encoding="utf-8"), language="prolog")
-        with st.expander("Daftar rules"):
-            for nomor, rule in enumerate(DAFTAR_RULES, start=1):
-                st.markdown(f"{nomor}. `{rule}`")
+    # Isi file KB tampil di samping, seperti aplikasi Modul 8
+    with st.sidebar:
+        st.header("Knowledge Base")
+        st.code(FILE_KB.read_text(encoding="utf-8"), language="prolog")
 
-    with kolom_uji:
-        st.header("Uji Inferensi Rantai Penalaran (FOL)")
-        tampilkan_rantai(kb)
-        tampilkan_uji(kb)
-        st.divider()
-        st.subheader("Uji Query Kustom")
-        tampilkan_kustom(kb)
+    st.header("Uji 8 query wajib")
+    for nomor, uji in enumerate(DAFTAR_UJI, start=1):
+        st.subheader(f"{nomor}. {uji.judul}")
+        st.write(uji.arti)
+        if st.button("Uji", key=f"uji_{nomor}"):
+            st.session_state[f"tampil_{nomor}"] = True
+        # session_state menjaga hasil tetap tampil setelah tombol lain ditekan
+        if st.session_state.get(f"tampil_{nomor}"):
+            tampilkan_hasil(kb, uji.query)
+            # Penjelasan singkat syarat yang membuat query bisa terbukti
+            st.caption(f"Dasar inferensi: {uji.alasan}")
+
+    # Bagian query kustom: input dibersihkan, diperiksa, lalu dijalankan
+    st.header("Query kustom")
+    query = st.text_input("Masukkan query",
+                          placeholder="wajib_ganti_rugi(truk_pembanding, Y)")
+    if st.button("Jalankan"):
+        bersih = query.strip().rstrip(".")
+        alasan = PemeriksaQuery(FILE_KB).alasan_ditolak(bersih)
+        if alasan:
+            st.warning(alasan)
+        else:
+            tampilkan_hasil(kb, bersih)
 
 
 tampilkan_aplikasi()
