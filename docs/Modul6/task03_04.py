@@ -10,15 +10,15 @@ prolog = Prolog()
 print("Fakta Akar Masalah: Tumpahan Soda Api di Jalan Raya Purwakarta-Padalarang")
 
 prolog.assertz("sopir_tanpa_kernet")            # Fact 1: Sopir tidak didampingi kernet
-prolog.assertz("sopir_tidak_sadar_kebocoran")   # Fact 2: Sopir tidak sadar tangki bocor
-prolog.assertz("melintas_jalan_umum")           # Fact 3: Truk melewati jalan umum, bukan jalur khusus B3
+prolog.assertz("sopir_tidak_sadar_kebocoran")   # Fact 2: Sopir tidak menyadari kebocoran
+prolog.assertz("melintas_jalan_umum")           # Fact 3: Truk melintasi jalan umum
 prolog.assertz("pengawasan_b3_minim")           # Fact 4: Pengawasan angkutan B3 minim
-prolog.assertz("tangki_tanpa_sensor_bocor")     # Fact 5: Truk tidak punya sensor kebocoran real-time
-prolog.assertz("segel_tangki_gagal")            # Fact 6: Katup dan segel tangki gagal menahan tekanan
-prolog.assertz("zat_sangat_reaktif")            # Fact 7: Cairan sangat reaktif, merusak logam dan kulit
-prolog.assertz("muatan_zat_korosif")            # Fact 8: Muatan berupa soda api dan zat kimia korosif lain
+prolog.assertz("tangki_tanpa_sensor_bocor")     # Fact 5: Tangki tidak memiliki sensor kebocoran
+prolog.assertz("segel_tangki_gagal")            # Fact 6: Segel tangki gagal menahan tekanan
+prolog.assertz("zat_sangat_reaktif")            # Fact 7: Zat muatan sangat reaktif
+prolog.assertz("muatan_zat_korosif")            # Fact 8: Muatan truk bersifat korosif
 prolog.assertz("pemotor_padat")                 # Fact 9: Jalan dipadati pemotor
-prolog.assertz("hujan_menggenang")              # Fact 10: Hujan dan genangan air melarutkan dan memercikkan cairan
+prolog.assertz("hujan_menggenang")              # Fact 10: Hujan menggenangi jalan
 
 # --- Bagian 2: Rules (3 Implikasi Awal) ---
 print("\nRules Implikasi Awal:")
@@ -62,4 +62,3 @@ for pertanyaan, q in queries:
     print(f"  Query  : ?- {q}.")
     print(f"  Output : {hasil} -> {status}\n")
     
-# Task04: diisi nanti
